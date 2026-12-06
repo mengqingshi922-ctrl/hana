@@ -79,12 +79,21 @@ class HanaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     /** 手机能力的服务:内置助手、共用的 shell 连接、配对、「去设置」提示。 */
     override val phone: PhoneServices by lazy {
         PhoneServices(this) { command, stdinLine ->
-            if (FeatureFlags.get(this).rootHelperEnabled() &&
-                com.hana.agent.cap.root.RootHelperStarter.isDeviceRooted()
+            val flags = FeatureFlags.get(this)
+            // 1) Shizuku 权限通道：已授权且以 shell(2000) 运行时，直接以 shell 身份拉起助手（免无线调试配对）
+            val viaShizuku = if (flags.shizukuHelperEnabled() &&
+                com.hana.agent.cap.root.ShizukuHelperStarter.isReady()
             ) {
-                com.hana.agent.cap.root.RootHelperStarter.startHelperViaRoot(this, command, stdinLine = stdinLine)
-            } else {
-                Result.failure(IllegalStateException("Root 辅助进程启动未开启或设备未 Root"))
+                com.hana.agent.cap.root.ShizukuHelperStarter.startHelperViaShizuku(this, command, stdinLine)
+            } else null
+            when {
+                viaShizuku != null && viaShizuku.isSuccess -> viaShizuku
+                // 2) 分级 Root 通道：用户显式开启且检测到 su 时经 su 拉起助手
+                flags.rootHelperEnabled() && com.hana.agent.cap.root.RootHelperStarter.isDeviceRooted() ->
+                    com.hana.agent.cap.root.RootHelperStarter.startHelperViaRoot(this, command, stdinLine = stdinLine)
+                // 3) 两条特权通道都不可用：返回失败，交由 launchHelper 回退到原有「无线调试(ADB)」通道
+                else -> viaShizuku
+                    ?: Result.failure(IllegalStateException("Shizuku 未就绪或未授权，且 Root 辅助启动未开启"))
             }
         }
     }

@@ -36,6 +36,8 @@
         android:name="com.hana.agent.permission.CREATE_TASK"
         android:protectionLevel="normal" />
     <uses-permission android:name="com.hana.agent.permission.CREATE_TASK" />
+    <!-- Shizuku：以 shell/adb 级身份执行助手启动命令所需的 API 权限（用户授予后即可免无线调试配对拉起手机助手） -->
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
     <!-- 对话页附件可以拍照(走系统相机),声明用到相机、但不是必需:没有相机的设备照常安装。
          有的系统按 APK 特征给应用分类,不声明时 Hana 可能被当成游戏、限制刷新率;这条声明要留着 -->
@@ -274,6 +276,15 @@
             android:authorities="${applicationId}.helper"
             android:exported="true"
             android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <!-- Shizuku 服务端与 App 交换 Binder 的入口（Shizuku API 13.x 提供，供 Shizuku 服务以 shell 身份与本 App 建立连接） -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <!-- 开机广播只由系统发出(受保护的广播),按要求导出 -->

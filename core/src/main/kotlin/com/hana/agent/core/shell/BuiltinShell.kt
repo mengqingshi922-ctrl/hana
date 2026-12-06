@@ -74,6 +74,8 @@ enum class HelperRestart {
      * 有的手机没有能用的无线调试,只能走这条路,所以这时不提示去打开无线调试。
      */
     UsbCommand,
+    /** 经 Shizuku 权限自助拉起助手(未配对无线调试):Hana 重启后用 Shizuku 自动重新拉起,无需无线调试。 */
+    SelfLaunch,
 }
 
 /** 找「使用配对码配对设备」窗口公布的配对端口(本机 mDNS)的结果。 */

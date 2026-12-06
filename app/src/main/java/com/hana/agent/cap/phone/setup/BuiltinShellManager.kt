@@ -236,6 +236,15 @@ class BuiltinShellManager(
             )
         }
         e.start()
+        // Shizuku 的 binder 由 ShizukuProvider 异步送达、授权也是异步回调:就绪后立刻让引擎重试自助拉起
+        runCatching {
+            rikka.shizuku.Shizuku.addBinderReceivedListenerSticky {
+                backgroundScope.launch { runCatching { e.need() }; runCatching { probeShizukuStatus() } }
+            }
+            rikka.shizuku.Shizuku.addRequestPermissionResultListener { _, _ ->
+                backgroundScope.launch { runCatching { e.need() }; runCatching { probeShizukuStatus() } }
+            }
+        }
     }
 
     private class AndroidPlatform(
@@ -261,6 +270,12 @@ class BuiltinShellManager(
         override fun setPaired(paired: Boolean) {
             prefs.edit().putBoolean("paired", paired).apply()
         }
+
+        /** 有 Shizuku(已授权、shell 身份)或分级 Root 可用时,无需无线调试配对也能自助拉起助手。 */
+        override fun canSelfLaunch(): Boolean =
+            com.hana.agent.cap.root.ShizukuHelperStarter.isReady() ||
+                (com.hana.agent.settings.FeatureFlags.get(app).rootHelperEnabled() &&
+                    com.hana.agent.cap.root.RootHelperStarter.isDeviceRooted())
 
         override fun usbStarted() = prefs.getBoolean("usbStarted", false)
 

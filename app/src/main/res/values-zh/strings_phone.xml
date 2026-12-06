@@ -135,4 +135,6 @@
     <string name="phone_usb_again_body">用数据线连上电脑，在电脑上运行这条命令（在手机上能跑 adb 命令的其他方式也行）。每次手机重启后都要再运行一次。</string>
     <string name="phone_success_note_usb">请保持 USB 调试开启;助手是用 USB 命令启动的,手机重启后不会自己回来:打开 Hana,再运行一次命令</string>
     <string name="phone_usage_note_usb">Hana 的内置助手是用 USB 启动命令启动的,拔掉数据线也会继续运行。「USB 调试」(在开发者选项里)要一直开着,关掉后手机操作会停下。手机重启后助手不会自己回来:打开 Hana,再运行一次启动命令(在「设置手机操作」里可以复制)。如果这台手机有能用的「无线调试」,配对一次之后,重启后 Hana 就能自己重新连上。</string>
+    <string name="phone_success_note_shizuku">请保持 Shizuku 运行并已授权；手机重启后 Hana 会经 Shizuku 自动重新拉起助手，无需再配对无线调试</string>
+    <string name="phone_usage_note_shizuku">Hana 的内置助手是经 Shizuku 启动的。保持 Shizuku 运行、且已授权 Hana，手机重启后 Hana 会经 Shizuku 自动重新拉起助手，无需再配对无线调试。关掉设置里的「使用 Shizuku 启动辅助进程」开关会停止手机操作。</string>
 </resources>

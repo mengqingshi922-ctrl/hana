@@ -39,6 +39,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -83,9 +87,21 @@ fun PhoneOpsScreen(
     onRootHelperEnabled: (Boolean) -> Unit = {},
     rootCommandEnabled: Boolean = false,
     onRootCommandEnabled: (Boolean) -> Unit = {},
+    shizukuHelperEnabled: Boolean = true,
+    onShizukuHelperEnabled: (Boolean) -> Unit = {},
 ) {
     val check = Prerequisites.check(status, hasMainModel = true)
     var confirmUnpair by remember { mutableStateOf(false) }
+    val shizukuCtx = LocalContext.current
+    var shizukuProbe by remember { mutableStateOf(com.hana.agent.cap.root.ShizukuHelperStarter.probe(shizukuCtx)) }
+    val shizukuScope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        // Shizuku binder 由 ShizukuProvider 异步送达，刷新几次以拿到最新状态
+        repeat(5) {
+            shizukuProbe = com.hana.agent.cap.root.ShizukuHelperStarter.probe(shizukuCtx)
+            delay(600)
+        }
+    }
     PageScaffold(stringResource(R.string.settings_phone_ops), onBack) {
         GroupLabel(stringResource(R.string.settings_status))
         GroupCard {
@@ -145,6 +161,61 @@ fun PhoneOpsScreen(
             FooterNote(PhoneSetupCopy.usageNote(status.helperRestart))
         }
 
+        GroupLabel("Shizuku 权限（免无线调试配对）")
+        GroupCard {
+            val sp = shizukuProbe
+            val zText: String
+            val zTone: ValueTone
+            val zSub: String
+            val zActionable: Boolean
+            when {
+                !sp.installed -> {
+                    zText = "未安装"; zTone = ValueTone.Plain
+                    zSub = "未检测到 Shizuku；安装并激活 Shizuku 后可用它免无线调试配对"
+                    zActionable = false
+                }
+                !sp.binderReady -> {
+                    zText = "服务未运行"; zTone = ValueTone.Plain
+                    zSub = "请在 Shizuku 应用中启动服务（可用无线调试或 root 激活 Shizuku 本身）"
+                    zActionable = false
+                }
+                !sp.permissionGranted -> {
+                    zText = "待授权"; zTone = ValueTone.Bad
+                    zSub = "点击此处授予 Hana 使用 Shizuku 的权限"
+                    zActionable = true
+                }
+                !sp.shellBacked -> {
+                    zText = "以 root 运行"; zTone = ValueTone.Plain
+                    zSub = "Shizuku 以 root(uid=${sp.serviceUid}) 运行，请改用下方「分级 Root 模式」拉起助手"
+                    zActionable = false
+                }
+                else -> {
+                    zText = "已就绪"; zTone = ValueTone.Ok
+                    zSub = "Shizuku 以 shell 身份就绪，可直接以 shell 权限拉起手机助手"
+                    zActionable = false
+                }
+            }
+            ListRow(
+                HanaIcons.Link, "Shizuku 权限", zSub, first = true,
+                onClick = if (zActionable) ({
+                    com.hana.agent.cap.root.ShizukuHelperStarter.requestPermission()
+                    shizukuScope.launch {
+                        repeat(12) {
+                            kotlinx.coroutines.delay(700)
+                            shizukuProbe = com.hana.agent.cap.root.ShizukuHelperStarter.probe(shizukuCtx)
+                        }
+                    }
+                }) else null,
+            ) { RowValue(zText, zTone) }
+            ListRow(
+                HanaIcons.Gear, "使用 Shizuku 启动辅助进程",
+                "检测到可用 Shizuku 时以 shell 权限直接拉起助手，无需再配对无线调试",
+                first = false,
+                onClick = { onShizukuHelperEnabled(!shizukuHelperEnabled) },
+            ) {
+                HanaSwitch(shizukuHelperEnabled, onShizukuHelperEnabled, Modifier.testTag("phone-shizuku-helper"))
+            }
+        }
         GroupLabel("分级 Root 模式（高级）")
         GroupCard {
             ListRow(

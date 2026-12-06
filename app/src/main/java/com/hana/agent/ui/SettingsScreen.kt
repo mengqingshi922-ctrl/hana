@@ -142,6 +142,7 @@ fun SettingsScreen(
     var proactiveEnabled by remember { mutableStateOf(flags.proactiveEnabled()) }
     var rootHelperEnabled by remember { mutableStateOf(flags.rootHelperEnabled()) }
     var rootCommandEnabled by remember { mutableStateOf(flags.rootCommandEnabled()) }
+    var shizukuHelperEnabled by remember { mutableStateOf(flags.shizukuHelperEnabled()) }
     val deviceRooted = remember { com.hana.agent.cap.root.RootHelperStarter.isDeviceRooted() }
     val teachRuntime = remember { com.hana.agent.teach.TeachRuntime.instance }
     val teachState by teachRuntime.state.collectAsState()
@@ -237,6 +238,8 @@ fun SettingsScreen(
             onRootHelperEnabled = { flags.setRootHelperEnabled(it); rootHelperEnabled = it },
             rootCommandEnabled = rootCommandEnabled,
             onRootCommandEnabled = { flags.setRootCommandEnabled(it); rootCommandEnabled = it },
+            shizukuHelperEnabled = shizukuHelperEnabled,
+            onShizukuHelperEnabled = { flags.setShizukuHelperEnabled(it); shizukuHelperEnabled = it },
         )
         SettingsPage.Notifications -> NotificationsScreen(
             status, onFix = ::fix, onBack = back,
