@@ -161,7 +161,7 @@ fun PhoneOpsScreen(
             FooterNote(PhoneSetupCopy.usageNote(status.helperRestart))
         }
 
-        GroupLabel("Shizuku 权限（免无线调试配对）")
+        GroupLabel(tr(R.string.settings_phone_shizuku))
         GroupCard {
             val sp = shizukuProbe
             val zText: String
@@ -170,33 +170,33 @@ fun PhoneOpsScreen(
             val zActionable: Boolean
             when {
                 !sp.installed -> {
-                    zText = "未安装"; zTone = ValueTone.Plain
-                    zSub = "未检测到 Shizuku；安装并激活 Shizuku 后可用它免无线调试配对"
+                    zText = tr(R.string.shizuku_state_missing); zTone = ValueTone.Plain
+                    zSub = tr(R.string.shizuku_sub_missing)
                     zActionable = false
                 }
                 !sp.binderReady -> {
-                    zText = "服务未运行"; zTone = ValueTone.Plain
-                    zSub = "请在 Shizuku 应用中启动服务（可用无线调试或 root 激活 Shizuku 本身）"
+                    zText = tr(R.string.shizuku_state_stopped); zTone = ValueTone.Plain
+                    zSub = tr(R.string.shizuku_sub_stopped)
                     zActionable = false
                 }
                 !sp.permissionGranted -> {
-                    zText = "待授权"; zTone = ValueTone.Bad
-                    zSub = "点击此处授予 Hana 使用 Shizuku 的权限"
+                    zText = tr(R.string.shizuku_state_pending); zTone = ValueTone.Bad
+                    zSub = tr(R.string.shizuku_sub_pending)
                     zActionable = true
                 }
                 !sp.shellBacked -> {
-                    zText = "以 root 运行"; zTone = ValueTone.Plain
-                    zSub = "Shizuku 以 root(uid=${sp.serviceUid}) 运行，请改用下方「分级 Root 模式」拉起助手"
+                    zText = tr(R.string.shizuku_state_root); zTone = ValueTone.Plain
+                    zSub = tr(R.string.shizuku_sub_root, sp.serviceUid)
                     zActionable = false
                 }
                 else -> {
-                    zText = "已就绪"; zTone = ValueTone.Ok
-                    zSub = "Shizuku 以 shell 身份就绪，可直接以 shell 权限拉起手机助手"
+                    zText = tr(R.string.shizuku_state_ready); zTone = ValueTone.Ok
+                    zSub = tr(R.string.shizuku_sub_ready)
                     zActionable = false
                 }
             }
             ListRow(
-                HanaIcons.Link, "Shizuku 权限", zSub, first = true,
+                HanaIcons.Link, tr(R.string.shizuku_row_title), zSub, first = true,
                 onClick = if (zActionable) ({
                     com.hana.agent.cap.root.ShizukuHelperStarter.requestPermission()
                     shizukuScope.launch {
@@ -208,8 +208,8 @@ fun PhoneOpsScreen(
                 }) else null,
             ) { RowValue(zText, zTone) }
             ListRow(
-                HanaIcons.Gear, "使用 Shizuku 启动辅助进程",
-                "检测到可用 Shizuku 时以 shell 权限直接拉起助手，无需再配对无线调试",
+                HanaIcons.Gear, tr(R.string.shizuku_toggle_title),
+                tr(R.string.shizuku_toggle_sub),
                 first = false,
                 onClick = { onShizukuHelperEnabled(!shizukuHelperEnabled) },
             ) {

@@ -137,4 +137,18 @@
     <string name="phone_usage_note_usb">Hana 的内置助手是用 USB 启动命令启动的,拔掉数据线也会继续运行。「USB 调试」(在开发者选项里)要一直开着,关掉后手机操作会停下。手机重启后助手不会自己回来:打开 Hana,再运行一次启动命令(在「设置手机操作」里可以复制)。如果这台手机有能用的「无线调试」,配对一次之后,重启后 Hana 就能自己重新连上。</string>
     <string name="phone_success_note_shizuku">请保持 Shizuku 运行并已授权；手机重启后 Hana 会经 Shizuku 自动重新拉起助手，无需再配对无线调试</string>
     <string name="phone_usage_note_shizuku">Hana 的内置助手是经 Shizuku 启动的。保持 Shizuku 运行、且已授权 Hana，手机重启后 Hana 会经 Shizuku 自动重新拉起助手，无需再配对无线调试。关掉设置里的「使用 Shizuku 启动辅助进程」开关会停止手机操作。</string>
+    <string name="settings_phone_shizuku">Shizuku 权限（免无线调试配对）</string>
+    <string name="shizuku_row_title">Shizuku 权限</string>
+    <string name="shizuku_state_missing">未安装</string>
+    <string name="shizuku_state_stopped">服务未运行</string>
+    <string name="shizuku_state_pending">待授权</string>
+    <string name="shizuku_state_root">以 root 运行</string>
+    <string name="shizuku_state_ready">已就绪</string>
+    <string name="shizuku_sub_missing">未检测到 Shizuku；安装并激活 Shizuku 后可用它免无线调试配对</string>
+    <string name="shizuku_sub_stopped">请在 Shizuku 应用中启动服务（可用无线调试或 root 激活 Shizuku 本身）</string>
+    <string name="shizuku_sub_pending">点击此处授予 Hana 使用 Shizuku 的权限</string>
+    <string name="shizuku_sub_root">Shizuku 以 root(uid=%1$d) 运行，请改用下方「分级 Root 模式」拉起助手</string>
+    <string name="shizuku_sub_ready">Shizuku 以 shell 身份就绪，可直接以 shell 权限拉起手机助手</string>
+    <string name="shizuku_toggle_title">使用 Shizuku 启动辅助进程</string>
+    <string name="shizuku_toggle_sub">检测到可用 Shizuku 时以 shell 权限直接拉起助手，无需再配对无线调试</string>
 </resources>
