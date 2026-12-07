@@ -201,6 +201,13 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         prefs.edit().putBoolean(ROOT_COMMAND_ENABLED, on).apply()
     }
 
+    /** 用 Shizuku 权限启动内置助手(替代无线调试配对)：默认开启，检测到已授权的 Shizuku 即用。 */
+    fun shizukuHelperEnabled(): Boolean = prefs.getBoolean(SHIZUKU_HELPER_ENABLED, true)
+
+    fun setShizukuHelperEnabled(on: Boolean) {
+        prefs.edit().putBoolean(SHIZUKU_HELPER_ENABLED, on).apply()
+    }
+
     /** 端侧图标与屏幕语义切分 (Icon SoM) 开关：默认开启。 */
     fun edgeIconSomEnabled(): Boolean = prefs.getBoolean(EDGE_ICON_SOM_ENABLED, true)
 
@@ -249,6 +256,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         const val PROACTIVE_ENABLED = "proactive_enabled"
         const val ROOT_HELPER_ENABLED = "root_helper_enabled"
         const val ROOT_COMMAND_ENABLED = "root_command_enabled"
+        const val SHIZUKU_HELPER_ENABLED = "shizuku_helper_enabled"
         const val EDGE_ICON_SOM_ENABLED = "edge_icon_som_enabled"
         const val COMPACT_DSL_ENABLED = "compact_dsl_enabled"
 

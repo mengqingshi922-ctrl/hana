@@ -135,4 +135,20 @@
     <string name="phone_usb_again_body">Plug the phone into a computer with a USB cable and run this command on the computer (any other way to run this adb command for the phone works too). It’s needed again after every phone restart.</string>
     <string name="phone_success_note_usb">Keep USB debugging on. The helper was started with the USB command and doesn’t come back after a phone restart: open Hana and run the command again.</string>
     <string name="phone_usage_note_usb">Hana’s built-in helper was started with the USB start command and keeps running after you unplug the cable. Keep “USB debugging” (in Developer options) on; turning it off stops phone control. After a phone restart the helper doesn’t come back by itself: open Hana and run the command again (you can copy it in “Set up phone control”). If this phone has a working “Wireless debugging”, pairing once lets Hana reconnect by itself after restarts.</string>
+    <string name="phone_success_note_shizuku">Keep Shizuku running and Hana authorized. After a restart, Hana re-launches the helper automatically through Shizuku — no Wireless debugging pairing needed.</string>
+    <string name="phone_usage_note_shizuku">Hana’s built-in helper is started through Shizuku. Keep Shizuku running and Hana authorized; after a restart Hana re-launches the helper by itself through Shizuku — no Wireless debugging pairing needed. Turning off the “Use Shizuku to start the helper” option in settings stops phone control.</string>
+    <string name="settings_phone_shizuku">Shizuku permissions (no Wireless debugging pairing)</string>
+    <string name="shizuku_row_title">Shizuku permissions</string>
+    <string name="shizuku_state_missing">Not installed</string>
+    <string name="shizuku_state_stopped">Service not running</string>
+    <string name="shizuku_state_pending">Permission needed</string>
+    <string name="shizuku_state_root">Running as root</string>
+    <string name="shizuku_state_ready">Ready</string>
+    <string name="shizuku_sub_missing">Shizuku not found. Install and activate Shizuku to use it instead of pairing Wireless debugging.</string>
+    <string name="shizuku_sub_stopped">Start the Shizuku service (Shizuku itself can be activated via Wireless debugging or root).</string>
+    <string name="shizuku_sub_pending">Tap here to grant Hana permission to use Shizuku.</string>
+    <string name="shizuku_sub_root">Shizuku is running as root (uid=%1$d). Use “Root mode” below to start the helper instead.</string>
+    <string name="shizuku_sub_ready">Shizuku is ready as shell. Hana can launch the phone helper with shell permission directly.</string>
+    <string name="shizuku_toggle_title">Use Shizuku to start the helper</string>
+    <string name="shizuku_toggle_sub">When Shizuku is available, launch the helper with shell permission directly — no Wireless debugging pairing needed.</string>
 </resources>

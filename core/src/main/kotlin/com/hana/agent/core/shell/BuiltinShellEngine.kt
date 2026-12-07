@@ -23,6 +23,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 interface BuiltinShellPlatform {
     fun paired(): Boolean
     fun setPaired(paired: Boolean)
+    /** 除无线调试配对外,是否还有能自助拉起助手的通道(Shizuku / 分级 Root)。默认 false,旧实现不受影响。 */
+    fun canSelfLaunch(): Boolean = false
     /** 无线调试开关;读不到为 null(不拦着往下走)。 */
     fun wirelessDebugging(): Boolean?
     fun wifiConnected(): Boolean
@@ -104,6 +106,7 @@ class BuiltinShellEngine(
 
     override val restart: HelperRestart get() = when {
         platform.paired() -> HelperRestart.Wireless
+        platform.canSelfLaunch() -> HelperRestart.SelfLaunch
         platform.usbStarted() -> HelperRestart.UsbCommand
         else -> HelperRestart.None
     }
@@ -111,13 +114,16 @@ class BuiltinShellEngine(
     private fun initialStatus(): BuiltinShellStatus = when {
         helper.value != null -> BuiltinShellStatus.Running
         // 电脑起过的助手可能还活着,等它来交接
-        !platform.paired() -> if (platform.usbStarted()) BuiltinShellStatus.Connecting else BuiltinShellStatus.NotPaired
+        (!platform.paired() && !platform.canSelfLaunch()) -> if (platform.usbStarted()) BuiltinShellStatus.Connecting else BuiltinShellStatus.NotPaired
         else -> BuiltinShellStatus.Connecting
     }
 
     /** 没配对、手里也没有助手时的状态:电脑起过的助手停了就照实说,否则就是还没设置。 */
-    private fun unpairedStatus(): BuiltinShellStatus =
-        if (platform.usbStarted()) BuiltinShellStatus.Failed(BuiltinShellFailure.UsbHelperStopped) else BuiltinShellStatus.NotPaired
+    private fun unpairedStatus(): BuiltinShellStatus = when {
+        platform.canSelfLaunch() -> BuiltinShellStatus.Connecting
+        platform.usbStarted() -> BuiltinShellStatus.Failed(BuiltinShellFailure.UsbHelperStopped)
+        else -> BuiltinShellStatus.NotPaired
+    }
 
     /** 开始看着助手:掉线就重起。只在功能打开时调。 */
     @Synchronized
@@ -131,9 +137,9 @@ class BuiltinShellEngine(
                     synchronized(this@BuiltinShellEngine) { failures = 0; retryJob?.cancel() }
                     autoOn?.reset()
                     // 没配对就来了:是电脑经 USB 起的。记下来,它停了才知道该怎么提示
-                    if (!platform.paired()) platform.setUsbStarted(true)
+                    if (!platform.paired() && !platform.canSelfLaunch()) platform.setUsbStarted(true)
                     _status.value = BuiltinShellStatus.Running
-                } else if (!platform.paired()) {
+                } else if (!platform.paired() && !platform.canSelfLaunch()) {
                     // App 刚起来时还活着的助手会自己来交接;用着用着断了也可能是正在换一个新的来交接:
                     // 都先等一会儿再说它停了,免得界面一闪「已停止」
                     if (platform.usbStarted()) {
@@ -153,7 +159,7 @@ class BuiltinShellEngine(
 
     /** 有人要用助手却没有:没在起、也没排着重试就马上起一次。 */
     fun need() {
-        if (helper.value != null || !platform.paired()) return
+        if (helper.value != null || !(platform.paired() || platform.canSelfLaunch())) return
         synchronized(this) { if (retryJob?.isActive == true) return }
         if (launchLock.isLocked) return
         schedule(0)
@@ -225,11 +231,11 @@ class BuiltinShellEngine(
 
     private suspend fun launchOnce(): Unit = launchLock.withLock {
         if (helper.value != null) return@withLock
-        if (!platform.paired()) {
+        if (!platform.paired() && !platform.canSelfLaunch()) {
             _status.value = unpairedStatus()
             return@withLock
         }
-        if (platform.wirelessDebugging() == false && !turnOnWirelessDebugging()) return@withLock
+        if (platform.paired() && platform.wirelessDebugging() == false && !turnOnWirelessDebugging()) return@withLock
         _status.value = BuiltinShellStatus.Connecting
         val failure = attempt()
         if (failure == null) {

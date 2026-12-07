@@ -200,6 +200,7 @@ object Diagnostics {
         line("helper", shell(i.status))
         line("helper restart", when (i.restart) {
             HelperRestart.Wireless -> "wireless debugging (paired)"
+            HelperRestart.SelfLaunch -> "Shizuku self-launch"
             HelperRestart.UsbCommand -> "USB start command"
             HelperRestart.None -> "not set up"
         })

@@ -39,6 +39,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -83,9 +87,21 @@ fun PhoneOpsScreen(
     onRootHelperEnabled: (Boolean) -> Unit = {},
     rootCommandEnabled: Boolean = false,
     onRootCommandEnabled: (Boolean) -> Unit = {},
+    shizukuHelperEnabled: Boolean = true,
+    onShizukuHelperEnabled: (Boolean) -> Unit = {},
 ) {
     val check = Prerequisites.check(status, hasMainModel = true)
     var confirmUnpair by remember { mutableStateOf(false) }
+    val shizukuCtx = LocalContext.current
+    var shizukuProbe by remember { mutableStateOf(com.hana.agent.cap.root.ShizukuHelperStarter.probe(shizukuCtx)) }
+    val shizukuScope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        // Shizuku binder 由 ShizukuProvider 异步送达，刷新几次以拿到最新状态
+        repeat(5) {
+            shizukuProbe = com.hana.agent.cap.root.ShizukuHelperStarter.probe(shizukuCtx)
+            delay(600)
+        }
+    }
     PageScaffold(stringResource(R.string.settings_phone_ops), onBack) {
         GroupLabel(stringResource(R.string.settings_status))
         GroupCard {
@@ -145,6 +161,61 @@ fun PhoneOpsScreen(
             FooterNote(PhoneSetupCopy.usageNote(status.helperRestart))
         }
 
+        GroupLabel(tr(R.string.settings_phone_shizuku))
+        GroupCard {
+            val sp = shizukuProbe
+            val zText: String
+            val zTone: ValueTone
+            val zSub: String
+            val zActionable: Boolean
+            when {
+                !sp.installed -> {
+                    zText = tr(R.string.shizuku_state_missing); zTone = ValueTone.Plain
+                    zSub = tr(R.string.shizuku_sub_missing)
+                    zActionable = false
+                }
+                !sp.binderReady -> {
+                    zText = tr(R.string.shizuku_state_stopped); zTone = ValueTone.Plain
+                    zSub = tr(R.string.shizuku_sub_stopped)
+                    zActionable = false
+                }
+                !sp.permissionGranted -> {
+                    zText = tr(R.string.shizuku_state_pending); zTone = ValueTone.Bad
+                    zSub = tr(R.string.shizuku_sub_pending)
+                    zActionable = true
+                }
+                !sp.shellBacked -> {
+                    zText = tr(R.string.shizuku_state_root); zTone = ValueTone.Plain
+                    zSub = tr(R.string.shizuku_sub_root, sp.serviceUid)
+                    zActionable = false
+                }
+                else -> {
+                    zText = tr(R.string.shizuku_state_ready); zTone = ValueTone.Ok
+                    zSub = tr(R.string.shizuku_sub_ready)
+                    zActionable = false
+                }
+            }
+            ListRow(
+                HanaIcons.Link, tr(R.string.shizuku_row_title), zSub, first = true,
+                onClick = if (zActionable) ({
+                    com.hana.agent.cap.root.ShizukuHelperStarter.requestPermission()
+                    shizukuScope.launch {
+                        repeat(12) {
+                            kotlinx.coroutines.delay(700)
+                            shizukuProbe = com.hana.agent.cap.root.ShizukuHelperStarter.probe(shizukuCtx)
+                        }
+                    }
+                }) else null,
+            ) { RowValue(zText, zTone) }
+            ListRow(
+                HanaIcons.Gear, tr(R.string.shizuku_toggle_title),
+                tr(R.string.shizuku_toggle_sub),
+                first = false,
+                onClick = { onShizukuHelperEnabled(!shizukuHelperEnabled) },
+            ) {
+                HanaSwitch(shizukuHelperEnabled, onShizukuHelperEnabled, Modifier.testTag("phone-shizuku-helper"))
+            }
+        }
         GroupLabel("分级 Root 模式（高级）")
         GroupCard {
             ListRow(
